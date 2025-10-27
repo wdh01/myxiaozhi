@@ -1,0 +1,118 @@
+#ifndef LCD_DISPLAY_H
+#define LCD_DISPLAY_H
+
+#include "display.h"
+
+#include <esp_lcd_panel_io.h>
+#include <esp_lcd_panel_ops.h>
+#include <font_emoji.h>
+
+#include <atomic>
+
+#include "test_gif.cc"
+#include "rect1.cc"
+
+// #include <esp_pm.h>
+
+LV_IMAGE_DECLARE(test_gif);
+LV_IMAGE_DECLARE(rect1);
+
+#define CRY_GIF 0
+#define SMILE_GIF 1
+#define SPEAK_GIF 2
+#define WIFI_GIF 3
+#define UPGRADE_GIF 4
+#define TEST_GIF 5
+
+
+// Theme color structure
+struct ThemeColors {
+    lv_color_t background;
+    lv_color_t text;
+    lv_color_t chat_background;
+    lv_color_t user_bubble;
+    lv_color_t assistant_bubble;
+    lv_color_t system_bubble;
+    lv_color_t system_text;
+    lv_color_t border;
+    lv_color_t low_battery;
+};
+
+
+class LcdDisplay : public Display {
+protected:
+    esp_lcd_panel_io_handle_t panel_io_ = nullptr;
+    esp_lcd_panel_handle_t panel_ = nullptr;
+    
+    lv_draw_buf_t draw_buf_;
+    lv_obj_t* screen_=nullptr;
+    lv_obj_t* content_=nullptr;
+    lv_obj_t* animimg =nullptr;
+    lv_obj_t* image_ =nullptr;
+
+    DisplayFonts fonts_;
+    ThemeColors current_theme_;
+
+    void SetupUI();
+    virtual bool Lock(int timeout_ms = 0) override;
+    virtual void Unlock() override;
+
+protected:
+    // 添加protected构造函数
+    LcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel, DisplayFonts fonts, int width, int height);
+    
+public:
+    ~LcdDisplay();
+    void ShowText(const char *text);
+    void ShowImage(const char * filepath);
+    void ShowImage(int image_name);
+    void ShowAnimate(const char * filepath);
+    void ShowAnimate(int gif_name);
+
+};
+
+// RGB LCD显示器
+class RgbLcdDisplay : public LcdDisplay {
+public:
+    RgbLcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel,
+                  int width, int height, int offset_x, int offset_y,
+                  bool mirror_x, bool mirror_y, bool swap_xy,
+                  DisplayFonts fonts);
+};
+
+// MIPI LCD显示器
+class MipiLcdDisplay : public LcdDisplay {
+public:
+    MipiLcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel,
+                   int width, int height, int offset_x, int offset_y,
+                   bool mirror_x, bool mirror_y, bool swap_xy,
+                   DisplayFonts fonts);
+};
+
+// // SPI LCD显示器
+class SpiLcdDisplay : public LcdDisplay {
+public:
+    SpiLcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel,
+                  int width, int height, int offset_x, int offset_y,
+                  bool mirror_x, bool mirror_y, bool swap_xy,
+                  DisplayFonts fonts);
+};
+
+// QSPI LCD显示器
+class QspiLcdDisplay : public LcdDisplay {
+public:
+    QspiLcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel,
+                   int width, int height, int offset_x, int offset_y,
+                   bool mirror_x, bool mirror_y, bool swap_xy,
+                   DisplayFonts fonts);
+};
+
+// MCU8080 LCD显示器
+class Mcu8080LcdDisplay : public LcdDisplay {
+public:
+    Mcu8080LcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel,
+                      int width, int height, int offset_x, int offset_y,
+                      bool mirror_x, bool mirror_y, bool swap_xy,
+                      DisplayFonts fonts);
+};
+#endif // LCD_DISPLAY_H
